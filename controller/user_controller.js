@@ -46,7 +46,7 @@ const UserLogin = async (req, res) => {
         if (!validPassword) {
             return res.status(401).json({ error: "Invalid password" });
         }
-        res.status(200).json({ message: "User logged in successfully", ut: "individual", email: email,userName: user.firstname });
+        res.status(200).json({ message: "User logged in successfully", ut: "individual", email: email,userName: user.firstname,id:`${user._id}` });
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -70,7 +70,7 @@ const busilogin = async (req, res) => {
         if (!validPassword) {
             return res.status(401).json({ error: "Invalid password" });
         }
-        res.status(200).json({ message: "Business user logged in successfully", ut: "business", email: email });
+        res.status(200).json({ message: "Business user logged in successfully", ut: "business", email: email , userName: businessUser.name, id: `${businessUser._id}` });
     } catch (error) {
         console.error(error);
         res.status(500).json({

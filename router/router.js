@@ -5,6 +5,7 @@ import "../controller/user_controller.js"
 import user_controller from "../controller/user_controller.js";
 import job_controller from "../controller/job_controlller.js";
 import user_profile from "../controller/userprofile_controller.js";
+import jobapply_controller from "../controller/jobapply_controller.js";
 
 
 
@@ -19,8 +20,10 @@ router.post("/jobregi", job_controller.jobRegi)
 
 
 
+router.get("/jobs_business/:id", job_controller.giveJob);
 router.get("/jobs", job_controller.getJobs);
 router.get("/jobs/:id", job_controller.getJobById);
+router.post("/apply/:id", jobapply_controller.applyForJob);
 
 router.get("/", (req, res) => {
     res.status(200).json({ message: "SERVER WORKING" });
