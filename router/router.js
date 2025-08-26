@@ -6,6 +6,7 @@ import user_controller from "../controller/user_controller.js";
 import job_controller from "../controller/job_controlller.js";
 import user_profile from "../controller/userprofile_controller.js";
 import jobapply_controller from "../controller/jobapply_controller.js";
+import { findOrCreateContact, getContacts } from "../controller/chat_controller.js";
 
 
 
@@ -16,6 +17,11 @@ router.post("/busilogin", user_controller.busilogin)
 router.post("/userprofile", user_profile.userprofile)
 router.get("/getuserprofile", user_profile.getUserProfile)
 router.post("/jobregi", job_controller.jobRegi)
+router.put("/jobregi/:id", job_controller.updateJob)
+router.delete("/jobregi/:id", job_controller.handleDeleteJob);
+router.post("/find-create-contact", findOrCreateContact);
+router.get("/getcontacts/:userId", getContacts);
+
 
 
 
