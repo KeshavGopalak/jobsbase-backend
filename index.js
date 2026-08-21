@@ -1,9 +1,7 @@
 import express from "express";
-import bodyParser from "body-parser";
 import dotenv from "dotenv";
 import cors from "cors"; // <-- import cors
 import { mconn } from "./db.js";
-import User from "./models/user_model.js";
 import { router } from "./router/router.js";
 
 dotenv.config();
@@ -36,8 +34,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(bodyParser.json());
-app.use("/", router)
+app.use(express.json({ limit: "25mb" }));
+app.use("/", router);
 
 // Try to connect to database but start the server regardless so dev requests
 // (health checks, CORS, etc.) are served even if DB is down or misconfigured.
@@ -46,7 +44,7 @@ mconn()
     console.log("✅ Database connected");
   })
   .catch((err) => {
-    console.error("❌ Failed to connect to database:", err);
+    console.error("Failed to connect to database:", err.message);
   })
   .finally(() => {
     app.listen(port, () => {

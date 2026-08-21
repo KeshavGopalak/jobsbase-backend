@@ -1,54 +1,44 @@
 import mongoose from "mongoose";
 
 const applySchema = new mongoose.Schema({
+    userId: { type: String },
     jobID: {
         type: String,
-        require: true
+        required: true
     },
-    busiID: {
-        type: String,
-        require: true
-    },
+    busiID: { type: String },
     name: {
         type: String,
-        require: true
+        required: true
     },
     
     email: {
         type: String,
-        require: true
+        required: true
     },
-    number: {
-        type: String,
-        require: true
-    },
+    number: { type: String },
+    phone: { type: String, required: true },
     degree: {
         type: String,
-        require: true
+        required: true
     },
-    fos: {
-        type: String,
-        require: true
-    },
+    fos: { type: String },
+    fieldOfStudy: { type: String, required: true },
     school: {
         type: String,
-        require: true
+        required: true
     },
-    from: {
-        type: String,
-        require: true
-    },
-    to: {
-        type: String,
-        require: true
-    },
+    from: { type: String },
+    to: { type: String },
+    fromYear: { type: String, required: true },
+    toYear: { type: String, required: true },
     skills: {
         type: String,
-        require: true
+        required: true
     },
     description: {
         type: String,
-        require: true
+        required: true
     }
 }, { timestamps: true })
 

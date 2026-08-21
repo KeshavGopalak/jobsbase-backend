@@ -1,0 +1,12 @@
+import mongoose from "mongoose";
+
+const notificationSchema = new mongoose.Schema({
+    recipientId: { type: String, required: true, index: true },
+    title: { type: String, required: true },
+    message: { type: String, required: true },
+    type: { type: String, default: "info" },
+    read: { type: Boolean, default: false },
+    link: { type: String }
+}, { timestamps: true });
+
+export default mongoose.model("notifications", notificationSchema);

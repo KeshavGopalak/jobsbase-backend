@@ -3,25 +3,36 @@ import mongoose from "mongoose";
 const businessShcema = new mongoose.Schema({
     name: {
         type: String,
-        require: true
+        required: true,
+        trim: true
     },
     email: {
         type: String,
-        require: true
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim: true
     },
     username: {
         type: String,
-        require: true
+        trim: true
     },
     
     password: {
         type: String,
-        require: true
+        required: true,
+        minlength: 8
     },
     phone: {
         type: String,
-        require: true
-    }
+        required: true,
+        trim: true
+    },
+    role: { type: String, enum: ["business", "admin"], default: "business" },
+    address: { type: String, trim: true },
+    website: { type: String, trim: true },
+    description: { type: String, trim: true },
+    image: { type: String }
    
     
 }, { timestamps: true })

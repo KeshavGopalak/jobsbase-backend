@@ -1,13 +1,20 @@
 // controllers/chat_controller.js
 import Chat from "../models/chat_model.js";
 import User from "../models/user_model.js";
+import Business from "../models/business_model.js";
 
 const makeChatId = (a,b) => [a,b].sort().join(":");
 
 export const findOrCreateContact = async (req, res) => {
   try {
-    const { u1, user1_type, u2, user2_type, message, sender, receiver } = req.body;
-    if (!u1 || !u2) return res.status(400).json({ error: "Both user IDs are required." });
+    const { u1, user1_type, u2Email, u2: requestedU2, user2_type, message, sender, receiver } = req.body;
+    let u2 = requestedU2;
+    if (!u2 && u2Email) {
+      const email = u2Email.trim().toLowerCase();
+      const account = await User.findOne({ email }) || await Business.findOne({ email });
+      if (account) u2 = String(account._id);
+    }
+    if (!u1 || !u2) return res.status(404).json({ error: "The applicant account could not be found." });
 
     const chatId = makeChatId(u1, u2);
     let chat = await Chat.findById(chatId);
@@ -24,12 +31,13 @@ export const findOrCreateContact = async (req, res) => {
     }
 
     if (message) {
-      if (!sender || !receiver) return res.status(400).json({ error: "Sender and receiver required when sending a message." });
+      const messageSender = req.auth?.id || sender || u1;
+      const messageReceiver = receiver || u2;
 
       const msgObj = {
         id: Date.now().toString(),
-        source: sender,
-        destination: receiver,
+        source: messageSender,
+        destination: messageReceiver,
         message,
         timestamps: new Date()
       };
@@ -55,17 +63,21 @@ export const getContacts = async (req, res) => {
 
     if (!chats || chats.length === 0) return res.status(200).json({ contacts: [] });
 
-    const contacts = chats.map(chat => {
-      const contactId = chat.u1 === userId ? chat.u2 : chat.u1;
-      const contactType = chat.u1 === userId ? chat.user2_type : chat.user1_type;
+    const contacts = await Promise.all(chats.map(async (chat) => {
+      const isFirstUser = String(chat.u1) === String(userId);
+      const contactId = isFirstUser ? chat.u2 : chat.u1;
+      const contactType = isFirstUser ? chat.user2_type : chat.user1_type;
       const lastMessage = chat.chats.length > 0 ? chat.chats[chat.chats.length - 1] : null;
+      const account = await User.findById(contactId).select("firstname lastname email") || await Business.findById(contactId).select("name email");
       return {
         chatId: chat._id,
         contactId,
         contactType,
-        lastMessage
+        lastMessage,
+        contactName: account?.name || [account?.firstname, account?.lastname].filter(Boolean).join(" ") || contactId,
+        contactEmail: account?.email
       };
-    });
+    }));
 
     return res.status(200).json({ contacts });
   } catch (err) {
@@ -91,7 +103,7 @@ export const getUserbyId = async (req, res) => {
   try {
     const { id } = req.params;
     if (!id) return res.status(400).json({ error: "User ID is required" });
-    const user = await User.findById(id);
+    const user = await User.findById(id) || await Business.findById(id);
     if (!user) return res.status(404).json({ error: "User not found" });
     return res.status(200).json({ user });
   } catch (err) {

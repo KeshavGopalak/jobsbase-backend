@@ -1,5 +1,6 @@
 import Jobs from "../models/job_models.js";
 import Apply from "../models/jobapply_model.js";
+import User from "../models/user_model.js";
 const jobRegi = async (req, res) => {
     try {
         const { title, name, location, description, skills, salary } = req.body;
@@ -24,7 +25,8 @@ const jobRegi = async (req, res) => {
 
 const getJobs = async (req, res) => {
     try {
-        const jobs = await Jobs.find();
+        const filter = req.query.businessId ? { name: req.query.businessId } : {};
+        const jobs = await Jobs.find(filter).sort({ createdAt: -1 });
         res.status(200).json(jobs);
     } catch (error) {
         console.error(error);
@@ -59,9 +61,16 @@ const giveJob = async (req, res) => {
         }
         // Fetch applicants for this job
         const applicants = await Apply.find({ jobID: id });
+        await Promise.all(applicants.filter((applicant) => !applicant.userId).map(async (applicant) => {
+            const user = await User.findOne({ email: applicant.email?.trim().toLowerCase() });
+            if (user) {
+                applicant.userId = String(user._id);
+                await applicant.save();
+            }
+        }));
         res.status(200).json({
             job,
-            applicants
+            applicants: applicants.map((applicant) => applicant.toObject())
         });
     } catch (error) {
         console.error(error);
